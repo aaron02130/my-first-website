@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 魔法生長手帳</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        
+        body { 
+            /* 圓潤童趣的字體設定 */
+            font-family: 'Nunito', 'Comic Sans MS', 'PingFang TC', 'Microsoft JhengHei', sans-serif; 
+            background-color: #fffbf0; 
+            background-image: radial-gradient(#ffe0b2 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.3), 0 8px 10px -6px rgba(251, 191, 36, 0.1);
+        }
+
+        .pr-bar-bg { 
+            background: linear-gradient(90deg, #60a5fa 5%, #34d399 20%, #34d399 80%, #fbbf24 95%, #f87171 100%); 
+        }
+
+        /* 讓按鈕有一點可愛的彈跳感 */
+        .bouncy-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <div class="w-full max-w-md bg-white rounded-[2rem] card-shadow border-4 border-amber-100 overflow-hidden relative">
+        
+        <!-- 童趣 Header -->
+        <div class="bg-amber-300 p-8 text-amber-900 text-center relative overflow-hidden">
+            <!-- 裝飾用小圖案 (絕對定位) -->
+            <div class="absolute top-4 left-4 text-3xl opacity-50 transform -rotate-12">🦒</div>
+            <div class="absolute bottom-4 right-4 text-3xl opacity-50 transform rotate-12">🚀</div>
+            
+            <h1 class="text-3xl font-black mb-2 tracking-wide">🧸 魔法生長手帳</h1>
+            <p class="text-amber-800 text-sm font-bold bg-amber-200 inline-block px-3 py-1 rounded-full">專屬小寶貝的成長軌跡</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="p-6 space-y-5 bg-white">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-orange-50 p-3 rounded-2xl border-2 border-orange-100">
+                    <label class="block text-xs font-bold text-orange-800 mb-1">🎂 寶貝生日</label>
+                    <input type="date" id="birthDate" value="2021-11-21" class="w-full bg-transparent border-none text-orange-900 font-bold focus:ring-0 p-0 text-sm" readonly>
+                </div>
+                <div class="bg-blue-50 p-3 rounded-2xl border-2 border-blue-100">
+                    <label class="block text-xs font-bold text-blue-800 mb-1">📅 測量日期</label>
+                    <input type="date" id="measureDate" class="w-full bg-transparent border-none text-blue-900 font-bold focus:ring-0 p-0 text-sm outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-green-50 p-3 rounded-2xl border-2 border-green-100">
+                    <label class="block text-xs font-bold text-green-800 mb-1">🦒 身高 (cm)</label>
+                    <input type="number" id="height" step="0.1" placeholder="例: 104.5" class="w-full bg-transparent border-none text-green-900 font-bold focus:ring-0 p-0 text-lg outline-none placeholder-green-300">
+                </div>
+                <div class="bg-pink-50 p-3 rounded-2xl border-2 border-pink-100">
+                    <label class="block text-xs font-bold text-pink-800 mb-1">🐘 體重 (kg)</label>
+                    <input type="number" id="weight" step="0.1" placeholder="例: 16.8" class="w-full bg-transparent border-none text-pink-900 font-bold focus:ring-0 p-0 text-lg outline-none placeholder-pink-300">
+                </div>
+            </div>
+
+            <button onclick="calculateMetrics()" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-white font-black text-lg py-4 px-4 rounded-2xl shadow-lg hover:shadow-xl bouncy-btn transition-all duration-200 border-b-4 border-orange-500">
+                ✨ 看看長大多少！
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultSection" class="hidden border-t-4 border-dashed border-amber-100 bg-amber-50 p-6 rounded-b-[2rem]">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-amber-900">📝 成長魔法報告</h3>
+                <span id="displayAge" class="bg-white border-2 border-amber-300 text-amber-800 text-sm font-bold px-3 py-1 rounded-full shadow-sm"></span>
+            </div>
+
+            <div class="space-y-4">
+                <!-- BMI Card -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border-2 border-gray-100 flex flex-col justify-center items-center text-center">
+                    <span class="text-gray-500 font-bold text-sm mb-1">體態指數 (BMI)</span>
+                    <span id="bmiValue" class="text-3xl font-black text-indigo-500 mb-1">--</span>
+                    <p id="bmiAssessment" class="text-sm font-bold px-3 py-1 rounded-full mt-1"></p>
+                </div>
+
+                <!-- Height & Weight PR Wrapper -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-2 border-gray-100 space-y-4">
+                    <!-- Height PR -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-gray-600 font-bold text-sm">🦒 身高打敗了多少同齡人？</span>
+                            <span class="text-2xl font-black text-blue-500">PR <span id="heightPR">--</span></span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden relative border border-gray-200">
+                            <div class="pr-bar-bg absolute top-0 left-0 h-3 w-full opacity-40"></div>
+                            <div id="heightBar" class="bg-blue-500 h-3 rounded-full relative z-10 transition-all duration-1000 ease-out" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-dashed border-gray-200"></div>
+
+                    <!-- Weight PR -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-gray-600 font-bold text-sm">🐘 體重打敗了多少同齡人？</span>
+                            <span class="text-2xl font-black text-green-500">PR <span id="weightPR">--</span></span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden relative border border-gray-200">
+                            <div class="pr-bar-bg absolute top-0 left-0 h-3 w-full opacity-40"></div>
+                            <div id="weightBar" class="bg-green-500 h-3 rounded-full relative z-10 transition-all duration-1000 ease-out" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 👨‍⚕️ 總管教養戰略區塊 (新加入) -->
+                <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-5 rounded-2xl shadow-sm border-2 border-indigo-100 mt-4 relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 text-4xl opacity-20">🦉</div>
+                    <h4 class="font-black text-indigo-800 mb-2 flex items-center">
+                        <span class="text-xl mr-2">💡</span> 總管的教養與健康戰略
+                    </h4>
+                    <p id="parentingStrategy" class="text-sm text-indigo-700 leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- ☕ 自由樂捐區塊 -->
+                <div class="mt-6 text-center pt-4 border-t-2 border-amber-200 border-dashed">
+                    <p class="text-xs text-amber-700 font-bold mb-3">喜歡這個小工具嗎？</p>
+                    <a href="https://ko-fi.com/" target="_blank" class="inline-flex items-center justify-center space-x-2 bg-pink-100 hover:bg-pink-200 text-pink-600 font-black py-2 px-5 rounded-full transition-colors border-2 border-pink-300 bouncy-btn">
+                        <span class="text-lg">☕</span>
+                        <span>請總管喝杯咖啡</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 設定今日日期為預設測量日
+        document.getElementById('measureDate').valueAsDate = new Date();
+
+        // 核心醫療常模數據庫 (WHO/衛福部 男童 L, M, S 參數)
+        const lmsDataBoys = {
+            height: {
+                48: { L: 1, M: 102.3, S: 0.039 }, 49: { L: 1, M: 102.9, S: 0.039 }, 50: { L: 1, M: 103.4, S: 0.039 },
+                51: { L: 1, M: 104.0, S: 0.040 }, 52: { L: 1, M: 104.5, S: 0.040 }, 53: { L: 1, M: 105.1, S: 0.040 },
+                54: { L: 1, M: 105.6, S: 0.040 }, 55: { L: 1, M: 106.2, S: 0.040 }, 56: { L: 1, M: 106.7, S: 0.040 },
+                57: { L: 1, M: 107.2, S: 0.040 }, 58: { L: 1, M: 107.8, S: 0.040 }, 59: { L: 1, M: 108.3, S: 0.041 },
+                60: { L: 1, M: 108.8, S: 0.041 }
+            },
+            weight: {
+                48: { L: -0.06, M: 16.3, S: 0.11 }, 49: { L: -0.06, M: 16.5, S: 0.11 }, 50: { L: -0.06, M: 16.6, S: 0.11 },
+                51: { L: -0.06, M: 16.8, S: 0.11 }, 52: { L: -0.07, M: 17.0, S: 0.11 }, 53: { L: -0.07, M: 17.1, S: 0.11 },
+                54: { L: -0.07, M: 17.3, S: 0.11 }, 55: { L: -0.07, M: 17.5, S: 0.11 }, 56: { L: -0.07, M: 17.6, S: 0.11 },
+                57: { L: -0.08, M: 17.8, S: 0.12 }, 58: { L: -0.08, M: 18.0, S: 0.12 }, 59: { L: -0.08, M: 18.2, S: 0.12 },
+                60: { L: -0.08, M: 18.3, S: 0.12 }
+            }
+        };
+
+        // 教養戰略資料庫 (依據月齡區間給予建議)
+        const parentingStrategies = {
+            "48-60": "【4-5歲 社交情緒期】<br><br>👶 <b>行為密碼：</b>此階段開始進入合作遊戲，常發生搶玩具或規矩爭執。<br><br>🗣️ <b>引導話術：</b>遇到情緒崩潰，請捨棄無效的「不要哭」。運用『積極暫停 (Time-in)』，同理前因：『爸爸看到你很生氣，我們像修機器人一樣找出哪裡卡住了。』陪伴深呼吸後再演練正確借還物品的方法。<br><br>🏥 <b>健康提醒：</b>此為視力發展黃金期，建議安排兒童眼科進行第一次散瞳檢查喔！"
+        };
+
+        function zScoreToPR(z) {
+            if (z === 0.0) return 50;
+            const p = 0.3275911;
+            const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+            const sign = z < 0 ? -1 : 1;
+            const x = Math.abs(z) / Math.sqrt(2.0);
+            const t = 1.0 / (1.0 + p * x);
+            const erf = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+            let pr = 0.5 * (1.0 + sign * erf) * 100;
+            if (pr >= 99.9) return 99.9;
+            if (pr <= 0.1) return 0.1;
+            return pr;
+        }
+
+        function calculateZScore(value, L, M, S) {
+            if (L === 0) return Math.log(value / M) / S;
+            else return (Math.pow(value / M, L) - 1) / (L * S);
+        }
+
+        function calculateMetrics() {
+            const bDate = new Date(document.getElementById('birthDate').value);
+            const mDate = new Date(document.getElementById('measureDate').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+
+            if (!height || !weight) {
+                alert("🪄 哎呀！魔法棒需要輸入完整的身高體重才能施法喔！");
+                return;
+            }
+
+            let ageInMonths = (mDate.getFullYear() - bDate.getFullYear()) * 12 + (mDate.getMonth() - bDate.getMonth());
+            if (mDate.getDate() < bDate.getDate()) ageInMonths--;
+
+            document.getElementById('displayAge').innerText = `${Math.floor(ageInMonths/12)}歲${ageInMonths%12}個月 (${ageInMonths}m)`;
+
+            // BMI
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+
+            const bmiText = document.getElementById('bmiAssessment');
+            if (bmi < 13.5) {
+                bmiText.innerHTML = "⚠️ 體型偏瘦<br><span class='text-xs'>可多補充優質蛋白質喔</span>";
+                bmiText.className = "text-sm font-bold bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full mt-2";
+            } else if (bmi > 17.5) {
+                bmiText.innerHTML = "🐻 頭好壯壯<br><span class='text-xs'>假日多去公園放電吧！</span>";
+                bmiText.className = "text-sm font-bold bg-orange-100 text-orange-700 px-4 py-2 rounded-full mt-2";
+            } else {
+                bmiText.innerHTML = "🌟 完美體態<br><span class='text-xs'>超棒的！繼續保持！</span>";
+                bmiText.className = "text-sm font-bold bg-green-100 text-green-700 px-4 py-2 rounded-full mt-2";
+            }
+
+            // 匯入教養戰略
+            const strategyBox = document.getElementById('parentingStrategy');
+            if (ageInMonths >= 48 && ageInMonths <= 60) {
+                strategyBox.innerHTML = parentingStrategies["48-60"];
+                
+                // 計算 PR
+                const hData = lmsDataBoys.height[ageInMonths];
+                const wData = lmsDataBoys.weight[ageInMonths];
+                const hPR = zScoreToPR(calculateZScore(height, hData.L, hData.M, hData.S)).toFixed(1);
+                const wPR = zScoreToPR(calculateZScore(weight, wData.L, wData.M, wData.S)).toFixed(1);
+
+                document.getElementById('heightPR').innerText = hPR;
+                // 加入一點延遲讓動畫更好看
+                setTimeout(() => { document.getElementById('heightBar').style.width = `${hPR}%`; }, 100);
+
+                document.getElementById('weightPR').innerText = wPR;
+                setTimeout(() => { document.getElementById('weightBar').style.width = `${wPR}%`; }, 100);
+
+            } else {
+                strategyBox.innerHTML = "爸爸您好！目前的魔法資料庫只裝載了少爺 4歲~5歲 (48-60個月) 的數據，如需其他年紀的教養戰略，總管隨時可以幫您更新喔！";
+                document.getElementById('heightPR').innerText = "?";
+                document.getElementById('weightPR').innerText = "?";
+                document.getElementById('heightBar').style.width = `0%`;
+                document.getElementById('weightBar').style.width = `0%`;
+            }
+
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
